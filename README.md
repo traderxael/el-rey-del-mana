@@ -1,5 +1,7 @@
 # El Rey del Maná — mundo abierto 3D en Three.js
 
+## ▶ Juega online: https://traderxael.github.io/el-rey-del-mana/
+
 Juego de rol de **mundo abierto** ejecutable íntegramente en el navegador, hecho con
 [Three.js](https://threejs.org). Secuela jugable de la cinemática *El Rey del Maná*:
 Han Jiho, ingeniero de Seúl, cae en el mundo de **Liria**, despierta un **Sistema** que
