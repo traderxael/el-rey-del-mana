@@ -1,6 +1,7 @@
-// Sistemas: inventario/crafteo, misiones del Sistema (historia + infinito), reino y guardado.
+// Sistemas: inventario/crafteo, misiones del Sistema (11 historia + infinitas + secundarias),
+// mejoras de herrería, santuarios/cofres/biomas, construcción, reino y guardado (v2 compatible → v3).
 import * as THREE from 'three';
-import {heightAt,VILLAGE,LAKE,PORTAL,WATER_Y} from './world.js';
+import {heightAt,VILLAGE,LAKE,PORTAL,WATER_Y,WAYSTONES,CHEST_DEFS} from './world.js';
 
 export const ITEMS={
  madera:{name:'Madera',desc:'Tronco de chopo. Sirve para todo.'},
@@ -34,25 +35,37 @@ export const STRUCTURES={
  casa:{name:'Casa',cost:{madera:6,piedra:2},desc:'Aumenta la población de tu reino.'},
 };
 
+export const UPGRADES=[
+ {id:'weapon',name:'Báculo de Maná',max:5,goldBase:55,mat:'cristal',matBase:2,desc:'+11 daño mágico por nivel y brillo mejorado.'},
+ {id:'armor',name:'Armadura Real',max:5,goldBase:50,mat:'piedra',matBase:4,desc:'+20 vida máxima y -3 daño recibido por nivel.'},
+];
+
+export const SIDE_QUESTS=[
+ {id:'sq_molino',title:'El Molino del Valle',giver:'arquitecta',type:'collect',target:'madera',n:6,reward:{xp:180,gold:75,items:{poc_vida:2}},desc:'Arquitecta Lena necesita madera para reforzar las aspas del molino.'},
+ {id:'sq_ruinas',title:'Reliquias del Sol',giver:'erudita',type:'kill',target:'ruins_knight',n:3,reward:{xp:320,gold:140,items:{cristal:3,poc_mana:2}},desc:'Erudita Sol pide limpiar los Caballeros de las Ruinas del Sol.'},
+ {id:'sq_golem',title:'Corazón de Granito',giver:'herrero',type:'kill',target:'golem',n:1,reward:{xp:420,gold:210,items:{bomba:3,cristal:3}},desc:'Herrero Kael busca el núcleo de un Golem de la Cordillera.'},
+];
+
 export const STORY=[
- {id:0,title:'El despertar',intro:'SISTEMA v2.4 · Anfitrión: Han Jiho · Afinidad: INGENIERÍA.\nBienvenido a Liria. Sobrevive.',obj:[{type:'talk',target:'anciano',n:1,label:'Habla con el Anciano Miran'}],reward:{xp:60,gold:20},hint:'WASD moverse · Ratón: cámara · Shift: correr · Espacio: saltar · E: interactuar.'},
- {id:1,title:'Sed de conocimiento',intro:'MISIÓN 01 · FÁCIL.\nEl agua del valle les enferma. Consigue los materiales de un purificador… al estilo de tu mundo.',obj:[{type:'collect',target:'arena',n:5,label:'Recolecta arena (orilla del lago, al oeste)'},{type:'collect',target:'madera',n:4,label:'Recolecta madera (E cerca de árboles)'}],reward:{xp:130,gold:35,items:{poc_vida:2}},hint:'La arena brilla en la orilla del lago. Los árboles y arbustos dan madera con E.'},
- {id:2,title:'El filtro',intro:'MISIÓN 01 · FABRICACIÓN.\nDemuestra que tu conocimiento vale oro aquí.',obj:[{type:'craft',target:'filtro',n:1,label:'Fabrica un filtro de arena (I → fabricar)'}],reward:{xp:160,gold:40},hint:'Primero fabrica carbón (madera). Luego el filtro: 3 arena + 1 carbón + 2 madera.'},
- {id:3,title:'Primera sangre mágica',intro:'MISIÓN 02 · DIFÍCIL.\nDificultad elevada. Los limos del pastizal este invaden los caminos.',obj:[{type:'kill',target:'slime',n:5,label:'Derrota limos (clic izquierdo: dedo de maná)'}],reward:{xp:240,gold:60,items:{poc_mana:2}},hint:'Clic izquierdo dispara. Q esquiva (cuesta maná). Sube de nivel para más vida.'},
- {id:4,title:'Agua para el valle',intro:'MISIÓN 02 · CONSTRUCCIÓN.\nEl agua limpia debe llegar a los campos. Construye como un ingeniero.',obj:[{type:'build',target:'acueducto',n:3,label:'Construye 3 segmentos de acueducto (C → construir)'}],reward:{xp:340,gold:90,title:'Ingeniero del Valle'},hint:'Fabrica segmentos (C → construir) y colócalos cerca de la aldea.'},
- {id:5,title:'La manada',intro:'MISIÓN 03 · ÉPICA.\nDificultad elevada. La manada del bosque norte aúlla sin cesar.',obj:[{type:'kill',target:'wolf',n:8,label:'Caza lobos del bosque norte'}],reward:{xp:480,gold:120,items:{poc_vida:3}},hint:'Los lobos embisten. Usa Q para esquivar en el último momento.'},
- {id:6,title:'Corazones de maná',intro:'MISIÓN 04 · ÉPICA.\nLa montaña norte late con energía. El sistema la ha marcado.',obj:[{type:'collect',target:'cristal',n:8,label:'Extrae cristales de maná (montaña norte)'}],reward:{xp:620,gold:150},hint:'Los cristales cian brillan entre las rocas de la cordillera norte.'},
- {id:7,title:'Luz en la oscuridad',intro:'MISIÓN 05 · LEGENDARIA.\nIlumina la capital… con tu conocimiento y su magia.',obj:[{type:'build',target:'generador',n:1,label:'Construye el generador de maná'},{type:'build',target:'farola',n:4,label:'Coloca 4 farolas de maná'}],reward:{xp:850,gold:220,title:'Iluminador de Liria'},hint:'El generador necesita 3 cristales. Las farolas se encenderán al anochecer.'},
- {id:8,title:'El asedio',intro:'MISIÓN 06 · LEGENDARIA.\n⚠ ALERTA DEL SISTEMA: oleadas hostiles hacia la aldea. Defiéndela.',obj:[{type:'wave',n:3,label:'Defiende la aldea de 3 oleadas'}],reward:{xp:1200,gold:350,items:{bomba:3}},hint:'Cada oleada es más fuerte. Usa bombas (G) y pociones. ¡Sobrevive!'},
- {id:9,title:'La Sombra del Abismo',intro:'MISIÓN 07 · MÍTICA.\nEl portal del norte se ha abierto. Algo antiguo mira hacia Liria.',obj:[{type:'boss',n:1,label:'Derrota a la Sombra del Abismo (portal norte)'}],reward:{xp:2200,gold:800,title:'Matasombras'},hint:'Lleva pociones y bombas. Salta (Espacio) cuando la onda de choque llegue a ti.'},
+ {id:0,title:'El despertar',intro:'SISTEMA v2.4 · Anfitrión: Han Jiho · Afinidad: INGENIERÍA.\nBienvenido a Liria. Sobrevive y explora el valle.',obj:[{type:'talk',target:'anciano',n:1,label:'Habla con el Anciano Miran'}],reward:{xp:60,gold:20},hint:'WASD moverse · Ratón cámara · Shift correr · Espacio saltar/planear · V montura.'},
+ {id:1,title:'Sed de conocimiento',intro:'MISIÓN 01 · FÁCIL.\nEl agua del valle les enferma. Consigue materiales para un purificador.',obj:[{type:'collect',target:'arena',n:5,label:'Recolecta arena (Lago Espejo, al oeste)'},{type:'collect',target:'madera',n:4,label:'Recolecta madera (E cerca de árboles)'}],reward:{xp:130,gold:35,items:{poc_vida:2}},hint:'Sigue el camino dorado al oeste hasta el Lago Espejo.'},
+ {id:2,title:'El filtro',intro:'MISIÓN 01 · FABRICACIÓN.\nDemuestra que tu conocimiento vale oro aquí.',obj:[{type:'craft',target:'filtro',n:1,label:'Fabrica un filtro de arena (C → fabricar)'}],reward:{xp:160,gold:40},hint:'Primero fabrica carbón (madera). Luego el filtro: 3 arena + 1 carbón + 2 madera.'},
+ {id:3,title:'Primera sangre mágica',intro:'MISIÓN 02 · DIFÍCIL.\nLos limos del pastizal este invaden los caminos.',obj:[{type:'kill',target:'slime',n:5,label:'Derrota limos (clic izquierdo: pulso de maná)'}],reward:{xp:240,gold:60,items:{poc_mana:2}},hint:'Clic izquierdo dispara. Q esquiva. Sube de nivel o mejora tu báculo en la forja.'},
+ {id:4,title:'Agua para el valle',intro:'MISIÓN 02 · CONSTRUCCIÓN.\nEl agua limpia debe llegar a los campos. Construye como un ingeniero.',obj:[{type:'build',target:'acueducto',n:3,label:'Construye 3 segmentos de acueducto (C → construir)'}],reward:{xp:340,gold:90,title:'Ingeniero del Valle'},hint:'Abre C → colocar y sitúalos cerca de la aldea.'},
+ {id:5,title:'La manada',intro:'MISIÓN 03 · ÉPICA.\nLa manada del paso norte aúlla sin cesar.',obj:[{type:'kill',target:'wolf',n:8,label:'Caza lobos del paso norte'}],reward:{xp:480,gold:120,items:{poc_vida:3}},hint:'Cruza hacia el Puente Real. Usa Q para esquivar embestidas.'},
+ {id:6,title:'Corazones de maná',intro:'MISIÓN 04 · ÉPICA.\nEl Círculo de Cristales en la Cordillera late con energía.',obj:[{type:'collect',target:'cristal',n:8,label:'Extrae cristales de maná (cordillera norte)'}],reward:{xp:620,gold:150},hint:'Cuidado con los Golems de Piedra que custodian los cristales.'},
+ {id:7,title:'Luz en la oscuridad',intro:'MISIÓN 05 · LEGENDARIA.\nIlumina la capital… con tu ingeniería y su magia.',obj:[{type:'build',target:'generador',n:1,label:'Construye el generador de maná'},{type:'build',target:'farola',n:4,label:'Coloca 4 farolas de maná'}],reward:{xp:850,gold:220,title:'Iluminador de Liria'},hint:'El generador necesita 3 cristales. Las farolas brillan de noche.'},
+ {id:8,title:'El asedio',intro:'MISIÓN 06 · LEGENDARIA.\n⚠ ALERTA DEL SISTEMA: oleadas hostiles hacia la aldea. Defiéndela.',obj:[{type:'wave',n:3,label:'Defiende la aldea de 3 oleadas'}],reward:{xp:1200,gold:350,items:{bomba:3}},hint:'Cada oleada es más fuerte. Usa bombas (G) y pociones.'},
+ {id:9,title:'La Sombra del Abismo',intro:'MISIÓN 07 · MÍTICA.\nEl Portal Abisal en la cordillera se ha abierto.',obj:[{type:'boss',n:1,label:'Derrota a la Sombra del Abismo (portal norte)'}],reward:{xp:2200,gold:800,title:'Matasombras'},hint:'Salta (Espacio) cuando la onda de choque llegue a ti.'},
  {id:10,title:'Coronación',intro:'ÚLTIMA MISIÓN.\nLa aldea entera te espera. Vuelve con el Anciano Miran.',obj:[{type:'talk',target:'anciano',n:1,label:'Habla con el Anciano Miran'}],reward:{xp:0,gold:0,title:'Rey de Liria'},hint:'El sistema calla… por primera vez desde tu llegada.'},
 ];
 
 export function makeMission(tier){
  const r=Math.random;
  const kinds=[
-  ()=>({obj:[{type:'kill',target:'slime',n:4+tier*2,label:`Limpia limos`}]}),
+  ()=>({obj:[{type:'kill',target:'slime',n:4+tier*2,label:'Limpia limos'}]}),
   ()=>({obj:[{type:'kill',target:'wolf',n:3+tier,label:'Caza una manada de lobos'}]}),
+  ()=>({obj:[{type:'kill',target:'ruins_knight',n:2+Math.floor(tier/2),label:'Vence Caballeros de las Ruinas'}]}),
   ()=>({obj:[{type:'collect',target:'cristal',n:5+tier*2,label:'Extrae cristales de maná'}]}),
   ()=>({obj:[{type:'build',target:'farola',n:2+Math.floor(tier/2),label:'Expande la iluminación real'}]}),
   ()=>({obj:[{type:'wave',n:1+Math.floor(tier/3),label:`Resiste ${1+Math.floor(tier/3)} oleada(s)`}]}),
@@ -73,6 +86,11 @@ export class QuestSystem{
   this.idx=0;this.state='active';this.endlessTier=1;this.endless=null;
   this.kingdom={pob:14,fel:42,def:5,houses:0};
   this.waveActive=false;this.waveNum=0;
+  this.side={};
+  SIDE_QUESTS.forEach(s=>this.side[s.id]={status:'available',prog:0});
+  this.unlockedWaystones=['aldea'];
+  this.openedChests=[];
+  this.discoveredBiomes=['aldea'];
  }
  get current(){
   if(this.state==='endless')return this.endless;
@@ -98,22 +116,43 @@ export class QuestSystem{
   w.beacons.forEach((b,i)=>w.setBeacon(i,0,0,false));
   if(!q||!q.obj.length)return;
   const o=q.obj[0];
-  const put=i=>{
-   let x,z;
-   if(o.type==='talk'){const n=this.g.npcs.get(o.target);x=n.pos.x;z=n.pos.z}
-   else if(o.type==='collect'){
-    if(o.target==='arena'){x=LAKE.x+62;z=LAKE.y-8}
-    else if(o.target==='cristal'){x=20;z=-190}
-    else {x=80;z=80}
-   }
-   else if(o.type==='kill'){x=o.target==='slime'?85:-40;z=o.target==='slime'?95:-120}
-   else if(o.type==='build'||o.type==='wave'){x=VILLAGE.x+14;z=VILLAGE.z-4}
-   else if(o.type==='boss'){x=PORTAL.x;z=PORTAL.y}
-   if(x!==undefined)w.setBeacon(i,x,z,true);
-  };
-  put(0);
+  let x,z;
+  if(o.type==='talk'){const n=this.g.npcs.get(o.target);if(n){x=n.pos.x;z=n.pos.z}}
+  else if(o.type==='collect'){
+   if(o.target==='arena'){x=-82;z=120}
+   else if(o.target==='cristal'){x=-25;z=-210}
+   else {x=72;z=68}
+  }
+  else if(o.type==='kill'){
+   if(o.target==='slime'){x=85;z=110}
+   else if(o.target==='ruins_knight'){x=-165;z=-75}
+   else{x=-32;z=-145}
+  }
+  else if(o.type==='build'||o.type==='wave'){x=VILLAGE.x+14;z=VILLAGE.z-4}
+  else if(o.type==='boss'){x=PORTAL.x;z=PORTAL.y}
+  if(x!==undefined)w.setBeacon(0,x,z,true);
  }
  event(type,data){
+  // avanzar misiones secundarias activas también
+  for(const sq of SIDE_QUESTS){
+   const st=this.side[sq.id];
+   if(!st||st.status!=='active')continue;
+   if(sq.type===type&&sq.target===data){
+    st.prog=Math.min(sq.n,st.prog+1);
+    this.g.ui.toast(`${sq.title}: ${st.prog}/${sq.n}`,'sys');
+    if(st.prog>=sq.n){
+     st.status='done';
+     this.g.player.addXp(sq.reward.xp);
+     this.g.player.gold+=sq.reward.gold;
+     if(sq.reward.items)for(const id in sq.reward.items)this.g.player.addItem(id,sq.reward.items[id]);
+     this.kingdom.fel+=6;this.kingdom.pob+=3;
+     this.g.audio.quest();
+     this.g.ui.toast(`Secundaria completada: ${sq.title} (+${sq.reward.gold} oro)`,'quest');
+     this.g.ui.questTracker();
+     this.g.save();
+    }else this.g.ui.questTracker();
+   }
+  }
   const q=this.current,arr=this.arr;
   if(!q||!arr||this.state==='done')return;
   q.obj.forEach((o,i)=>{
@@ -126,6 +165,44 @@ export class QuestSystem{
    if(o.type==='boss'&&type==='bossDown')this._prog(i,o.n-arr[i]);
   });
   this._check();
+ }
+ acceptSide(id){
+  const sq=SIDE_QUESTS.find(s=>s.id===id),st=this.side[id];
+  if(!sq||!st||st.status!=='available')return false;
+  st.status='active';st.prog=0;
+  this.g.audio.quest();
+  this.g.ui.toast(`Misión secundaria: ${sq.title}`,'quest');
+  this.g.ui.questTracker();
+  this.g.save();
+  return sq;
+ }
+ unlockWaystone(id){
+  if(this.unlockedWaystones.includes(id))return false;
+  this.unlockedWaystones.push(id);
+  this.g.world.setWaystoneUnlocked&&this.g.world.setWaystoneUnlocked(id,true);
+  this.g.player.addXp(50);
+  this.g.audio.waystone&&this.g.audio.waystone();
+  this.g.save();
+  return true;
+ }
+ openChest(id){
+  if(this.openedChests.includes(id))return null;
+  const def=CHEST_DEFS.find(c=>c.id===id);if(!def)return null;
+  this.openedChests.push(id);
+  this.g.world.setChestOpened&&this.g.world.setChestOpened(id,true);
+  this.g.player.gold+=def.gold;
+  if(def.items)for(const k in def.items)this.g.player.addItem(k,def.items[k]);
+  this.g.player.addXp(45);
+  this.g.audio.chest&&this.g.audio.chest();
+  this.g.save();
+  return def;
+ }
+ discoverBiome(id){
+  if(this.discoveredBiomes.includes(id))return false;
+  this.discoveredBiomes.push(id);
+  this.g.player.addXp(35);
+  this.g.audio.discover&&this.g.audio.discover();
+  return true;
  }
  _prog(i,amt){
   const q=this.current,arr=this.arr,o=q.obj[i];
@@ -140,8 +217,7 @@ export class QuestSystem{
   if(r.xp)this.g.player.addXp(r.xp);
   if(r.gold){this.g.player.gold+=r.gold;this.g.ui.floatText(this.g.player.pos.clone().add(new THREE.Vector3(0,2.4,0)),`+${r.gold} oro`,'#ffd24a')}
   if(r.items)for(const id in r.items)this.g.player.addItem(id,r.items[id]);
-  if(r.title){this.g.player.title=r.title;this.g.ui.toast(`Título desbloqueado: ${r.title}`,'quest')}
-  // el reino crece
+  if(r.title){this.g.player.title=r.title;this.g.ui.toast(`Título desbloqueado: ${r.title}`,'quest');this.g.player.applyGear&&this.g.player.applyGear()}
   this.kingdom.pob+=6;this.kingdom.fel+=9;
   if(q.obj.some(o=>o.type==='wave'))this.kingdom.def+=12;
   if(q.obj.some(o=>o.type==='build'))this.kingdom.def+=6;
@@ -152,13 +228,11 @@ export class QuestSystem{
     this.g.npcs.setIcon('anciano',true);
     this.g.ui.toast('Habla con el Anciano Miran para la siguiente misión del rey','quest');
    }else if(this.idx<STORY.length-1){
-    // aún queda historia: avanzar a la siguiente misión
     this.idx++;
     const lvl=Math.min(4,1+Math.floor(this.idx/2.5));
     this.g.world.setSettleLevel(lvl);
     this.state='active';this._showIntro(this.current);
    }else{
-    // era la última misión (Coronación)
     this.state='done';this.g.coronate();
    }
    this._setBeacons();
@@ -176,17 +250,11 @@ export class QuestSystem{
   }
   return false;
  }
- waveStart(n){
-  this.waveActive=true;this.waveNum=n;
-  this.g.ui.toast(`Oleada ${n} entrante`,'sys');
- }
+ waveStart(n){this.waveActive=true;this.waveNum=n;this.g.ui.toast(`Oleada ${n} entrante`,'sys')}
  waveDone(n){
   this.waveActive=false;
   const q=this.current;
-  if(q){
-   const i=q.obj.findIndex(o=>o.type==='wave');
-   if(i>=0)this._prog(i,1);
-  }
+  if(q){const i=q.obj.findIndex(o=>o.type==='wave');if(i>=0)this._prog(i,1)}
   this._check();
  }
  bossDown(){this.event('bossDown')}
@@ -198,7 +266,14 @@ export class QuestSystem{
   this._showIntro(this.endless);
   return this.endless;
  }
- serialize(){return {idx:this.idx,progress:this.progress,endlessTier:this.endlessTier,kingdom:this.kingdom,state:this.state==='endless'?'idle':this.state}}
+ serialize(){
+  return {
+   idx:this.idx,progress:this.progress,endlessTier:this.endlessTier,kingdom:this.kingdom,
+   state:this.state==='endless'?'idle':this.state,
+   side:this.side,unlockedWaystones:this.unlockedWaystones,
+   openedChests:this.openedChests,discoveredBiomes:this.discoveredBiomes,
+  };
+ }
  deserialize(s){
   if(!s)return;
   this.idx=s.idx||0;
@@ -207,6 +282,10 @@ export class QuestSystem{
   this.kingdom=Object.assign(this.kingdom,s.kingdom||{});
   this.state=s.state==='done'?'done':s.state==='idle'?'idle':'active';
   this._ep=null;this.endless=null;
+  if(s.side)Object.assign(this.side,s.side);
+  if(s.unlockedWaystones)this.unlockedWaystones=s.unlockedWaystones;
+  if(s.openedChests)this.openedChests=s.openedChests;
+  if(s.discoveredBiomes)this.discoveredBiomes=s.discoveredBiomes;
  }
 }
 
@@ -321,7 +400,8 @@ export class SaveSystem{
  save(){
   try{
    const g=this.g,p=g.player;
-   const data={v:2,pos:[p.pos.x,p.pos.y,p.pos.z],hp:p.hp,mp:p.mp,st:p.st,xp:p.xp,lvl:p.lvl,gold:p.gold,title:p.title,
+   const data={v:3,pos:[p.pos.x,p.pos.y,p.pos.z],hp:p.hp,mp:p.mp,st:p.st,xp:p.xp,lvl:p.lvl,gold:p.gold,title:p.title,
+    weaponLvl:p.weaponLvl||0,armorLvl:p.armorLvl||0,
     inv:p.inv,hotbar:p.hotbar,time:g.world.time,
     q:g.qsys.serialize(),built:g.builder.serialize(),
     trees:g.world.trees.map(t=>t.alive?1:0),
@@ -336,10 +416,14 @@ export class SaveSystem{
    const d=JSON.parse(raw);const g=this.g,p=g.player;
    p.pos.set(d.pos[0],d.pos[1],d.pos[2]);p.hp=d.hp;p.mp=d.mp;p.st=d.st;
    p.xp=d.xp;p.lvl=d.lvl;p.gold=d.gold;p.title=d.title||'';
+   p.weaponLvl=d.weaponLvl||0;p.armorLvl=d.armorLvl||0;
    p.inv=d.inv||{};if(d.hotbar)p.hotbar=d.hotbar;
-   g.world.time=d.time??.3;
+   p.applyGear&&p.applyGear();
+   g.world.time=d.time??.34;
    g.qsys.deserialize(d.q);
-   if(d.q&&d.q.idx>=STORY.length){g.world.castle.visible=true;g.world.castleT=1}
+   if(g.world.setWaystoneUnlocked)g.qsys.unlockedWaystones.forEach(id=>g.world.setWaystoneUnlocked(id,true));
+   if(g.world.setChestOpened)g.qsys.openedChests.forEach(id=>g.world.setChestOpened(id,true));
+   if(d.castle||(d.q&&d.q.idx>=STORY.length)){g.world.castle.visible=true;g.world.castleT=1}
    g.builder.deserialize(d.built);
    if(d.trees)d.trees.forEach((a,i)=>{if(!a&&g.world.trees[i])g.world.hideTree(g.world.trees[i])});
    return true;

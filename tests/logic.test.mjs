@@ -1,7 +1,8 @@
 // Verificación de la LÓGICA del juego sin navegador (el entorno headless tiene WebGL roto).
 // Prueba la cadena de misiones, coronación, misiones infinitas y guardado/carga con un `game` simulado.
 import * as THREE from 'three';
-import {QuestSystem,SaveSystem,RECIPES,STRUCTURES,ITEMS,STORY,makeMission} from '../src/systems.js';
+import {QuestSystem,SaveSystem,RECIPES,STRUCTURES,ITEMS,STORY,SIDE_QUESTS,UPGRADES,makeMission} from '../src/systems.js';
+import {heightAt,WATER_Y,WAYSTONES,CHEST_DEFS,BIOMES,LANDMARKS,biomeAt,roadDist} from '../src/world.js';
 
 let passed=0;
 let failed=0;
@@ -132,6 +133,32 @@ ok('todas las recetas tienen entrada/salida válidas',RECIPES.every(r=>Object.ke
 ok('todas las estructuras tienen coste válido',Object.values(STRUCTURES).every(s=>Object.keys(s.cost).length&&Object.keys(s.cost).every(k=>ITEMS[k])));
 ok('11 misiones de historia',STORY.length===11,STORY.length);
 ok('makeMission genera recompensas escalables',makeMission(3).reward.xp>makeMission(1).reward.xp);
+
+// ===== 5. mundo abierto: biomas, caminos, santuarios, cofres, secundarias =====
+ok('todos los santuarios sobre tierra firme',WAYSTONES.every(w=>heightAt(w.x,w.z)>WATER_Y+.3),JSON.stringify(WAYSTONES.map(w=>[w.id,+heightAt(w.x,w.z).toFixed(1)])));
+ok('todos los cofres sobre tierra firme',CHEST_DEFS.every(c=>heightAt(c.x,c.z)>WATER_Y+.3),JSON.stringify(CHEST_DEFS.map(c=>[c.id,+heightAt(c.x,c.z).toFixed(1)])));
+ok('caminos tocan la aldea',roadDist(0,55)<1);
+ok('biomas distintos detectados',new Set(LANDMARKS.map(l=>biomeAt(l.x,l.z))).size>=5);
+ok('6+ santuarios y 8 cofres',WAYSTONES.length>=6&&CHEST_DEFS.length===8);
+ok('secundarias y mejoras válidas',SIDE_QUESTS.length===3&&UPGRADES.length===2&&UPGRADES.every(u=>ITEMS[u.mat]));
+// activar santuario + abrir cofre + descubrir bioma + misión secundaria
+const g4=makeGame();
+ok('unlockWaystone activa y da XP',g4.qsys.unlockWaystone('sakura')===true&&g4.qsys.unlockedWaystones.includes('sakura'));
+ok('unlockWaystone es idempotente',g4.qsys.unlockWaystone('sakura')===false);
+const ch=g4.qsys.openChest('c_aldea');
+ok('openChest entrega oro y objetos',!!ch&&g4.player.gold>25&&Object.keys(g4.player.inv).length>0);
+ok('openChest no repite recompensa',g4.qsys.openChest('c_aldea')===null);
+ok('discoverBiome registra nueva región',g4.qsys.discoverBiome('sakura')===true&&g4.qsys.discoveredBiomes.includes('sakura'));
+ok('acceptSide activa secundaria',!!g4.qsys.acceptSide('sq_ruinas'));
+for(let i=0;i<3;i++)g4.qsys.event('kill','ruins_knight');
+ok('secundaria completa al vencer objetivos',g4.qsys.side.sq_ruinas.status==='done');
+g4.saveSys.save();
+const g5=makeGame();g5.saveSys.load();
+ok('guardado v3 preserva santuarios, cofres, biomas y secundarias',g5.qsys.unlockedWaystones.includes('sakura')&&g5.qsys.openedChests.includes('c_aldea')&&g5.qsys.discoveredBiomes.includes('sakura')&&g5.qsys.side.sq_ruinas.status==='done');
+// migración desde save v2 (sin campos nuevos)
+store['liria_save_v2']=JSON.stringify({v:2,pos:[0,2,55],hp:90,mp:50,st:100,xp:10,lvl:2,gold:123,title:'Ingeniero del Valle',inv:{madera:3},time:.4,q:{idx:2,progress:STORY.map(q=>q.obj.map(()=>0)),endlessTier:1,kingdom:{pob:20,fel:50,def:10,houses:0},state:'active'},built:[]});
+const g6=makeGame();
+ok('migración v2 → v3 funciona sin perder progreso',g6.saveSys.load()===true&&g6.player.gold===123&&g6.qsys.idx===2&&g6.qsys.unlockedWaystones.includes('aldea'));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed?1:0);

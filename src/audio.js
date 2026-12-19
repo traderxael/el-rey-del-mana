@@ -44,12 +44,18 @@ export class AudioSys{
  roar(){this.tone(90,45,1.1,'sawtooth',.28);this.noise(.9,.22,180)}
  horn(){this.tone(196,196,.7,'sawtooth',.13);this.tone(147,147,.7,'sawtooth',.09,.05)}
  splash(){this.noise(.3,.14,1400)}
+ chest(){[587,740,880,1175].forEach((f,i)=>this.tone(f,f,.45,'triangle',.13,i*.08))}
+ waystone(){[392,587,784,1175].forEach((f,i)=>this.tone(f,f*1.01,.6,'sine',.14,i*.09));this.noise(.45,.08,1600,.1)}
+ discover(){[330,494,659,784].forEach((f,i)=>this.tone(f,f,.65,'sine',.09,i*.11))}
+ upgrade(){this.tone(880,440,.22,'square',.09);this.tone(1320,1760,.25,'triangle',.12,.08);this.noise(.09,.22,2200)}
+ mount(){this.tone(260,520,.18,'sine',.12);this.tone(520,780,.28,'triangle',.1,.08)}
+ glide(){this.noise(.26,.11,1100)}
  update(dt,night){
   if(!this.ctx||this.muted||!this.musicOn)return;
   this._chordT-=dt;if(this._chordT>0)return;this._chordT=7.5;
   const dayProg=[[130.8,196,261.6,329.6],[110,164.8,220,261.6],[87.3,130.8,174.6,261.6],[98,146.8,196,293.7]];
   const nightProg=[[110,164.8,196,261.6],[98,146.8,196,246.9],[87.3,130.8,174.6,220],[98,146.8,185,233]];
   const ch=(night>.5?nightProg:dayProg)[this._chordI++%4];
-  ch.forEach((f,i)=>{this.tone(f,f,7,'sine',.026,i*.05);this.tone(f*2.003,f*2,7,'sine',.011,.1)});
+  ch.forEach((f,i)=>{this.tone(f,f,7,'sine',.024,i*.05);this.tone(f*2.003,f*2,7,'sine',.011,.1)});
  }
 }

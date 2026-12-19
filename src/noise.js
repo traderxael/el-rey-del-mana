@@ -16,3 +16,9 @@ export function fbm(x,y,oct=4){let a=0,amp=.5,f=1,n=0;for(let i=0;i<oct;i++){a+=
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
+export function distSeg(px,pz,ax,az,bx,bz){
+ const vx=bx-ax,vz=bz-az,wx=px-ax,wz=pz-az;
+ const c=vx*vx+vz*vz;
+ const t=c>0?clamp((wx*vx+wz*vz)/c,0,1):0;
+ return Math.hypot(px-(ax+t*vx),pz-(az+t*vz));
+}

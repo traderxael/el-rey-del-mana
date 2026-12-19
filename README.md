@@ -2,99 +2,69 @@
 
 ## ▶ Juega online: https://traderxael.github.io/el-rey-del-mana/
 
-Juego de rol de **mundo abierto** ejecutable íntegramente en el navegador, hecho con
+RPG de **mundo abierto** 3D estilo anime/cel-shaded ejecutable íntegramente en el navegador con
 [Three.js](https://threejs.org). Secuela jugable de la cinemática *El Rey del Maná*:
-Han Jiho, ingeniero de Seúl, cae en el mundo de **Liria**, despierta un **Sistema** que
-le impone misiones de dificultad creciente y, con su conocimiento moderno + magia,
-termina **fundando un reino**.
+Han Jiho, ingeniero de Seúl, llega a **Liria**, despierta un **Sistema** con misiones cada vez
+más difíciles y, combinando ingeniería moderna y magia, funda un reino.
 
-No usa modelos, texturas ni sonidos externos: **todo es procedural** (terreno,
-personajes 3D,animaciones, cielo, audio WebAudio).
+**100 % procedural**: sin modelos, texturas ni sonidos externos.
 
-## Cómo jugar
+## Referencias de diseño e inspiración
 
-**Opción A — un solo archivo (recomendada):**
-abre `dist/el-rey-del-mana.html` en cualquier navegador moderno. No necesita servidor.
+- **Zelda: Breath of the Wild** — regla del triángulo en el terreno (colinas y picos que enmarcan
+  vistas hacia hitos), *planeador*, torres/santuarios de teletransporte y caminos que conectan regiones.
+- **Genshin Impact** — estilo anime cel-shaded (`MeshToonMaterial` + rampa `NearestFilter` + contorno
+  *inverted-hull*), contraste entre biomas vibrantes, bosque *sakura* con pétalos, cofres y viaje rápido.
+- **Three.js / Ghibli shaders** — agua estilizada GLSL con gradiente de profundidad, ruido turbulento y
+  espuma de costa; hierba 3D animada por viento (`InstancedMesh` + shader); nubes pintadas en el domo.
 
-**Opción B — servidor local (código fuente):**
-```bash
-cd web
-python3 -m http.server 8123      # o: npx serve
-# → http://127.0.0.1:8123/index.html
-```
-Calidad ajustable por query: `?q=alta` (defecto) · `?q=media` · `?q=baja`.
+## Novedades de la versión de mundo abierto
+
+- **Mapa ampliado (800×800 m) con 6 biomas y red de caminos**:
+  1. **Aldea de Liria**: casas entramadas con chimeneas y jardineras, plaza empedrada, fuente, fogata,
+     puesto de mercado, fragua de herrería, glorieta de sanación y estandartes reales.
+  2. **Campos del Molino**: praderas doradas de trigo y gran **molino de viento** con aspas giratorias.
+  3. **Lago Espejo**: agua GLSL con profundidad y espuma orgánica, embarcadero de madera, bote y nenúfares.
+  4. **Bosque Sakura**: cerezos rosados, pétalos flotantes y el colosal **Árbol del Maná**.
+  5. **Ruinas del Sol**: anfiteatro de piedra antigua, arcos rotos, braseros solares y Caballeros.
+  6. **Cordillera del Abismo**: cumbres nevadas, **Puente Real**, **Círculo de Cristales**, **Golems de Piedra** y el **Portal Abisal**.
+- **Personajes 3D articulados estilo anime**: riges con hombros/codos/caderas/rodillas, rostros procedurales,
+  cabello en capas, armas/props de oficio, contornos *inverted-hull*, sombra de contacto y capa/bufanda ondeante.
+  - **12 PNJ únicos** (incl. Herrero Kael, Arquitecta Lena, Guardia Mei y Erudita Sol).
+  - **Enemigos por bioma**: limos, lobos, **Caballeros de las Ruinas**, **Golems de Piedra** y jefe **La Sombra del Abismo**.
+  - **Fauna**: ciervos de Liria y bandadas de aves.
+- **Exploración y movilidad**: **Corcel de Maná (`V`)**, **Planeador de ingeniería (`Espacio` en el aire)**,
+  **6 Santuarios de viaje rápido** (clicables en el mapa `M`), **8 cofres del tesoro**,
+  descubrimiento de regiones (+XP) y **3 misiones secundarias**.
+- **Forja de Kael**: mejora **Báculo de Maná** (`ATQ`) y **Armadura Real** (`DEF` / vida máx) con oro y materiales.
+- **Mapa topográfico (`M`) y minimapa con brújula (`N/E/S/O`)**, relieve sombreado, curvas de nivel y caminos.
 
 ## Controles
 
 | Tecla | Acción |
 |---|---|
 | `WASD` / flechas | Moverse |
-| Ratón (clic en el mundo) | Capturar cámara |
-| `Shift` | Correr (consume vigor) |
-| `Espacio` | Saltar |
-| `Q` | Esquiva mágica (cuesta maná) |
-| `Clic izq.` | Dedo de maná (ataque a distancia) |
+| Ratón (clic o arrastre con clic der.) | Cámara |
+| `Shift` | Correr |
+| `Espacio` | Saltar / **en el aire: Planeador** |
+| `V` | Invocar / guardar **Corcel de Maná** |
+| `Q` | Esquiva mágica |
+| `Clic izq.` | Pulso de maná |
 | `G` | Bomba de maná |
-| `E` | Interactuar / recolectar / colocar |
+| `E` | Interactuar / recolectar / santuarios / cofres / colocar |
 | `1-4` | Objetos rápidos |
 | `C` | Fabricar y construir |
 | `I` | Inventario |
-| `J` | Diario (misiones / reino / controles) |
-| `M` | Mapa |
-| `Esc` | Pausa / cerrar paneles |
-| `0` | Silenciar |
+| `J` | Diario (misiones, secundarias, reino y exploración) |
+| `M` | Mapa mundial y **viaje rápido** |
+| `Esc` / `0` | Pausa / Silenciar |
 
-## Características
+## Cómo jugar localmente
 
-- **Mundo abierto procedural** de 640×640 m: praderas, bosque, cordillera nevada,
-  lago, playa, aldea, **islas flotantes** y un **portal** al norte.
-- **Personajes 3D** riggeados por código (jugador, 8 PNJ, limos, lobos, jefe) con
-  animación de andar/correr/saltar y bufanda que ondea.
-- **Ciclo día/noche** con dos lunas, estrellas, farolas que se encienden solas y clima
-  (lluvia).
-- **Sistema de misiones** con 11 historia de dificultad creciente (fácil → mítica) +
-  **misiones infinitas** tras la coronación.
-- **Conocimiento moderno**: filtro de agua, acueducto, generador de maná, farolas.
-- **Combate**: apuntado asistido, esquiva, ondas de choque del jefe, botín con imán.
-- **Reino**: población/felicidad/defensa que crecen con tus hazañas; el castillo se
-  alza al coronarte.
-- **Fabricación y construcción** con fantasmas validados por el terreno.
-- **Guardado automático** en `localStorage` (continuar donde lo dejaste).
-- **Audio procedural** (WebAudio): efectos y ambiente. Sin archivos.
-- **Calidad adaptativa**: baja resolución/sombras si el FPS cae.
-
-## Estructura
-
-```
-web/
-  index.html          shell + HUD + importmap
-  build.mjs           empaqueta todo en dist/el-rey-del-mana.html
-  src/
-    main.js           bucle, input, cámara, oleadas, jefe, coronación, API de depuración
-    world.js          terreno, cielo, agua, vegetación, aldea, castillo, portal, clima
-    character.js      riges 3D procedurales (humanos, limos, lobos, jefe)
-    entities.js       jugador, enemigos + IA, PNJ, proyectiles, partículas, botín
-    systems.js        misiones, crafteo, construcción, reino, guardado
-    ui.js             HUD, minimapa, paneles, diálogos, notificaciones del Sistema
-    audio.js          sintetizador WebAudio
-    noise.js          ruido/fBm determinista
-  tests/smoke.mjs     prueba de humo con Playwright (juego real + capturas)
-  vendor/             three.module.js + three.core.js (local, sin CDN)
-```
+- **Un solo archivo**: abre `dist/el-rey-del-mana.html` en tu navegador (726 KB, sin servidor ni CDN).
+- **Código fuente**: `python3 -m http.server 8123` y abre `http://127.0.0.1:8123/index.html` (`?q=alta|media|baja`).
 
 ## Pruebas
 
-```bash
-cd web
-node tests/smoke.mjs        # requiere: python3 -m http.server 8123 & y Chromium de Playwright
-```
-Verifica arranque, movimiento, recolección, combate, cadena de misiones, crafteo,
-construcción, oleada, jefe, coronación, misiones infinitas y guardado/carga.
-
-## API de depuración
-
-En la consola del navegador: `window.__game` → `.tp(x,z)`, `.give(item,n)`, `.xp(n)`,
-`.completeQuest()`, `.gotoQuest(i)`, `.spawnBoss()`, `.startWave(n)`, `.snap()`.
-
----
-Hecho con Three.js · sin assets externos · 2026
+`tests/logic.test.mjs` valida (46 checks): historia completa (11 misiones), coronación, misiones infinitas,
+misiones secundarias, santuarios y cofres sobre tierra firme, red de caminos, biomas, mejoras y migración de guardado v2→v3.
